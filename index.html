@@ -392,6 +392,36 @@ footer{background:#0c0c0c;color:rgba(255,255,255,.55);font-size:13px;padding:38p
   html{scroll-behavior:auto}
 }
 </style>
+<!-- 방문·광고 효율 측정 (고객 화면에는 보이지 않음) -->
+<script>
+window.GA_ID='G-L6ZYZMVDV3';
+window.META_PIXEL_ID='';/* 메타 픽셀 ID를 여기에 넣으면 메타 광고 효율도 집계됩니다. 예: '1234567890' */
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L6ZYZMVDV3"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());gtag('config',window.GA_ID);
+(function(){
+  if(!window.META_PIXEL_ID)return;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init',window.META_PIXEL_ID);fbq('track','PageView');
+})();
+window.track=function(name,params,meta){
+  try{gtag('event',name,params||{})}catch(e){}
+  try{if(window.fbq&&meta)fbq('track',meta,params||{})}catch(e){}
+};
+document.addEventListener('click',function(ev){
+  var a=ev.target&&ev.target.closest?ev.target.closest('a[href]'):null;if(!a)return;
+  var h=a.getAttribute('href')||'',txt=(a.textContent||'').trim().slice(0,40),where=(a.closest('section,footer,header')||{}).id||'';
+  if(/naver\.me|booking\.naver/.test(h))window.track('reserve_click',{link_text:txt,section:where},'Lead');
+  else if(/open\.kakao/.test(h))window.track('kakao_click',{link_text:txt,section:where},'Contact');
+  else if(/ig\.me|instagram\.com/.test(h))window.track('dm_click',{link_text:txt,section:where},'Contact');
+  else if(/^tel:/.test(h))window.track('tel_click',{link_text:txt,section:where},'Contact');
+  else if(/map\.naver/.test(h))window.track('map_click',{link_text:txt,section:where});
+},true);
+</script>
 </head>
 <body>
 <script>document.documentElement.classList.add('js')</script>
@@ -817,7 +847,7 @@ footer{background:#0c0c0c;color:rgba(255,255,255,.55);font-size:13px;padding:38p
       b.innerHTML='<i style="background:'+c.c+'"></i>'+c.n;b.addEventListener('click',function(){pick(c.k)});sw.appendChild(b)});
 
     function pick(k){var c=COLORS.filter(function(x){return x.k===k})[0];if(!c)return;st.color=c;
-      sw.querySelectorAll('.sw').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)});if(st.ready)render()}
+      sw.querySelectorAll('.sw').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)});if(window.track)window.track('hc_color',{color:c.n});if(st.ready)render()}
     function say(t){if(t){msg.textContent=t;msg.hidden=false}else msg.hidden=true}
     function setBusy(t){if(t){busyT.innerHTML=t;busy.hidden=false}else busy.hidden=true}
     function enable(on){$('hcCmp').disabled=!on;$('hcSave').disabled=!on}
@@ -894,7 +924,7 @@ footer{background:#0c0c0c;color:rgba(255,255,255,.55);font-size:13px;padding:38p
         await new Promise(function(r){setTimeout(r,60)});
         var hmk=await hairMask();if(job!==st.job)return;
         st.segOnce=true;
-        if(!hmk){setBusy('');say('머리카락을 찾지 못했어요. 얼굴과 머리가 잘 보이는 사진으로 다시 해보세요.');return}
+        if(!hmk){setBusy('');say('머리카락을 찾지 못했어요. 얼굴과 머리가 잘 보이는 사진으로 다시 해보세요.');if(window.track)window.track('hc_fail',{reason:'no_hair'});return}
         var mw=hmk.w,mh=hmk.h,f=hmk.f;
         var mc=document.createElement('canvas');mc.width=mw;mc.height=mh;var mx=mc.getContext('2d');var mi=mx.createImageData(mw,mh);
         for(var i=0;i<f.length;i++){var v=f[i];v=v<0?0:v>1?1:v;mi.data[i*4+3]=Math.round(v*255)}
@@ -907,7 +937,7 @@ footer{background:#0c0c0c;color:rgba(255,255,255,.55);font-size:13px;padding:38p
         var P=F(),cov=0,cnt=0;
         for(j=0;j<n;j++){var pv=ad[j*4+3]/255;P[j]=pv;cov+=pv;if(pv>.55)cnt++}
         st.segOnce=true;
-        if(cov/n<.012||cnt<200){setBusy('');say('머리카락을 찾지 못했어요. 얼굴과 머리가 잘 보이는 사진으로 다시 해보세요.');return}
+        if(cov/n<.012||cnt<200){setBusy('');say('머리카락을 찾지 못했어요. 얼굴과 머리가 잘 보이는 사진으로 다시 해보세요.');if(window.track)window.track('hc_fail',{reason:'no_hair'});return}
         /* 1) 경계 정밀화: 머리와 주변이 가장 잘 구분되는 채널을 골라 그 결을 따라 마스크를 다듬는다 */
         var M=Math.max(W,H),rg=Math.max(6,Math.round(M/64)),near=box(P,W,H,rg*2,F(),T);
         var sh=[0,0,0,0],sh2=[0,0,0,0],sn=[0,0,0,0],sn2=[0,0,0,0],nh=0,nn=0,c4=[0,0,0,0],q;
@@ -936,14 +966,14 @@ footer{background:#0c0c0c;color:rgba(255,255,255,.55);font-size:13px;padding:38p
         var BN=box(num,W,H,rb,gb,T);den=box(A,W,H,rb,P,T);
         var Bv=A1,D=mI,LX=mP,sum=0,sw2=0;
         for(j=0;j<n;j++){var bb=den[j]>.03?BN[j]/den[j]:Yl[j];Bv[j]=bb;D[j]=Yl[j]-bb;if(A[j]>.6){sum+=bb;sw2++}}
-        if(sw2<100){setBusy('');say('머리카락을 찾지 못했어요. 얼굴과 머리가 잘 보이는 사진으로 다시 해보세요.');return}
+        if(sw2<100){setBusy('');say('머리카락을 찾지 못했어요. 얼굴과 머리가 잘 보이는 사진으로 다시 해보세요.');if(window.track)window.track('hc_fail',{reason:'no_hair'});return}
         var mY=Math.max(.03,sum/sw2);
         for(j=0;j<n;j++)if(alpha[j])LX[j]=Math.log(Math.max(Bv[j],.012)/mY);
         /* 3) 가장자리 보정용: 주변 머리카락의 평균 색을 구해 둔다 (원래 색이 테두리에 남지 않게) */
         var HC3=[X,I,near];
         for(q=0;q<3;q++){for(j=0;j<n;j++)ga[j]=o[j*4+q]*A[j];box(ga,W,H,rb,gb,T);var hq=HC3[q];for(j=0;j<n;j++)hq[j]=den[j]>.03?gb[j]/den[j]:o[j*4+q]}
         st.alpha=alpha;st.mY=mY;st.Bv=Bv;st.D=D;st.LX=LX;st.gch=gch;st.HC=HC3;
-        st.ready=true;st.showOrig=false;enable(true);setBusy('');render();
+        st.ready=true;st.showOrig=false;enable(true);setBusy('');render();if(window.track)window.track('hc_ready',{engine:st.used||''});
       }catch(e){
         if(job!==st.job)return;setBusy('');console.error(e);
         if(!st.orig){view.classList.remove('has')}
@@ -994,13 +1024,13 @@ footer{background:#0c0c0c;color:rgba(255,255,255,.55);font-size:13px;padding:38p
         setTimeout(function(){URL.revokeObjectURL(a.href)},4000)},'image/jpeg',.92);
     }
 
-    $('hcPick').addEventListener('click',function(){file.click()});
+    $('hcPick').addEventListener('click',function(){if(window.track)window.track('hc_start',{method:'upload'});file.click()});
     $('hcRe').addEventListener('click',function(){file.click()});
     file.addEventListener('change',function(){var f=file.files&&file.files[0];file.value='';if(!f)return;
       start(async function(){try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){return await loadImg(URL.createObjectURL(f))}})});
-    $('hcDemo').addEventListener('click',function(){start(function(){return loadImg('img/portrait2.jpg')})});
+    $('hcDemo').addEventListener('click',function(){if(window.track)window.track('hc_start',{method:'sample'});start(function(){return loadImg('img/portrait2.jpg')})});
     $('hcS').addEventListener('input',function(){st.s=this.value/100;$('hcSv').textContent=this.value+'%';render()});
-    $('hcSave').addEventListener('click',save);
+    $('hcSave').addEventListener('click',function(){if(window.track)window.track('hc_save',{color:st.color.n});save()});
     function cmp(on){if(!st.ready)return;st.showOrig=on;render()}
     [$('hcCmp'),cv].forEach(function(e){
       e.addEventListener('pointerdown',function(ev){if(e===cv&&ev.pointerType==='touch')return;cmp(true)});
